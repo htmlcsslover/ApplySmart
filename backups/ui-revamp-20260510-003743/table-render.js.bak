@@ -1,0 +1,129 @@
+function renderTable() {
+  const tbody = document.getElementById("tableBody");
+  if (!tbody) return;
+
+  tbody.innerHTML = "";
+  trackerTableState.selectedActionRow = null;
+  trackerTableState.currentActionRowElement = null;
+
+  const startIndex =
+    (trackerTableState.currentPage - 1) * trackerTableState.rowsPerPage;
+  const endIndex = startIndex + trackerTableState.rowsPerPage;
+  const visibleApplications = getDisplayApplicationEntries().slice(
+    startIndex,
+    endIndex,
+  );
+
+  visibleApplications.forEach(({ app, index }) => {
+    const row = document.createElement("tr");
+    const isSelected = trackerTableState.selectedRows.includes(index);
+
+    row.className = `hover:bg-gray-50 cursor-pointer transition-colors ${
+      isSelected ? "bg-red-50 ring-2 ring-red-200" : ""
+    }`;
+
+    row.innerHTML = `
+      <td class="px-6 py-4">${app.company || ""}</td>
+      <td class="px-6 py-4">${app.role || ""}</td>
+
+      <td class="px-6 py-4">
+        <span class="px-2 py-1 rounded-full text-xs ${getInterviewClass(app.interviewStatus)}">
+          ${app.interviewStatus || "No interview"}
+        </span>
+      </td>
+
+      <td class="px-6 py-4">
+        <span class="px-2 py-1 rounded-full text-xs ${getStatusClass(app.status)}">
+          ${app.status || "In Review"}
+        </span>
+      </td>
+    `;
+
+    row.addEventListener("click", (event) => {
+      event.stopPropagation();
+
+      if (trackerTableState.multiSelectMode) {
+        toggleMultiSelectRow(index);
+      } else {
+        selectRow(row, index);
+      }
+    });
+
+    tbody.appendChild(row);
+  });
+
+  updateBulkDeleteBar();
+  updateClearAllButton();
+  updatePagination();
+}
+
+function updatePagination() {
+  const paginationContainer = document.getElementById("paginationContainer");
+  const paginationText = document.getElementById("paginationText");
+  const prevPageBtn = document.getElementById("prevPageBtn");
+  const nextPageBtn = document.getElementById("nextPageBtn");
+
+  if (!paginationContainer || !paginationText || !prevPageBtn || !nextPageBtn) {
+    return;
+  }
+
+  const totalPages = Math.ceil(
+    getDisplayApplicationEntries().length / trackerTableState.rowsPerPage,
+  );
+
+  if (totalPages <= 1) {
+    paginationContainer.classList.add("hidden");
+    return;
+  }
+
+  paginationContainer.classList.remove("hidden");
+  paginationText.textContent = `Showing ${trackerTableState.currentPage} out of ${totalPages} pages`;
+
+  prevPageBtn.disabled = trackerTableState.currentPage === 1;
+  nextPageBtn.disabled = trackerTableState.currentPage === totalPages;
+
+  prevPageBtn.classList.toggle("opacity-50", trackerTableState.currentPage === 1);
+  prevPageBtn.classList.toggle(
+    "cursor-not-allowed",
+    trackerTableState.currentPage === 1,
+  );
+
+  nextPageBtn.classList.toggle(
+    "opacity-50",
+    trackerTableState.currentPage === totalPages,
+  );
+  nextPageBtn.classList.toggle(
+    "cursor-not-allowed",
+    trackerTableState.currentPage === totalPages,
+  );
+}
+
+function updateBulkDeleteBar() {
+  const bulkDeleteBar = document.getElementById("bulkDeleteBar");
+  const bulkDeleteBtn = document.getElementById("bulkDeleteBtn");
+  if (!bulkDeleteBar) return;
+
+  if (trackerTableState.multiSelectMode) {
+    bulkDeleteBar.classList.remove("hidden");
+  } else {
+    bulkDeleteBar.classList.add("hidden");
+  }
+
+  if (!bulkDeleteBtn) return;
+
+  const selectedCount = trackerTableState.selectedRows.length;
+  const hasSelectedRows = selectedCount > 0;
+  bulkDeleteBtn.disabled = !hasSelectedRows;
+  bulkDeleteBtn.textContent = hasSelectedRows
+    ? `Delete Selected (${selectedCount})`
+    : "Select rows to delete";
+  bulkDeleteBtn.classList.toggle("opacity-50", !hasSelectedRows);
+  bulkDeleteBtn.classList.toggle("cursor-not-allowed", !hasSelectedRows);
+}
+
+function updateClearAllButton() {
+  const clearAllBtn = document.getElementById("clearAllBtn");
+  if (!clearAllBtn) return;
+
+  clearAllBtn.disabled = trackerTableState.applications.length === 0;
+}

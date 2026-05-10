@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Manrope:wght@200;300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link href="./style/main.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              "space-grotesk": ["Space Grotesk", "sans-serif"],
+              manrope: ["Manrope", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body>
+    <section>
+      <nav>
+        <div
+          class="py-4 px-5 flex items-center justify-between lg:px-40 lg:p-5"
+        >
+          <span
+            class="text-2xl font-extrabold font-manrope cursor-pointer lg:text-4xl"
+          >
+            <span class="text-[#c53131]">Apply</span
+            ><span
+              class="bg-gradient-to-r from-[#DC2626] to-[#ec7373] bg-clip-text text-transparent"
+              >Smart</span
+            >
+          </span>
+        </div>
+      </nav>
+    </section>
+
+    <section id="hero-section">
+      <div class="hero-waves" aria-hidden="true"></div>
+    </section>
+  </body>
+</html>

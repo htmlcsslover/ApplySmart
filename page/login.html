@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - ApplySmart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Manrope:wght@200;300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+      body {
+        background-color: #fff7f5;
+      }
+    </style>
+  </head>
+  <body class="m-0 min-h-screen">
+    <section
+      class="flex min-h-screen flex-col items-center justify-center px-5"
+    >
+      <div class="w-full max-w-[400px]">
+        <!-- Logo -->
+        <div class="mb-8 text-center">
+          <h1 class="font-manrope text-4xl font-extrabold">
+            <span class="text-[#0051ff]">ApplySmart</span>
+          </h1>
+        </div>
+
+        <!-- Login Form -->
+        <div
+          class="rounded-[10px] border border-[rgba(0,71,171,0.16)] bg-[rgba(255,255,255,0.72)] p-8 shadow-[0_24px_60px_rgba(0,71,171,0.12)] backdrop-blur-[16px]"
+        >
+          <h2 class="mb-6 font-manrope text-2xl font-bold text-[#102033]">
+            Log in
+          </h2>
+
+          <!-- Error Message -->
+          <div
+            id="error-message"
+            class="mb-4 hidden rounded-md bg-red-100 p-3 text-sm text-red-700"
+          ></div>
+
+          <!-- Email Input -->
+          <div class="mb-4">
+            <label
+              for="email"
+              class="mb-2 block font-manrope text-sm font-bold text-[#102033]"
+            >
+              Email
+            </label>
+            <input
+              type="email"
+              id="email"
+              placeholder="you@example.com"
+              class="w-full rounded-lg border border-[rgba(0,71,171,0.16)] bg-white px-4 py-2 font-manrope text-sm text-[#102033] outline-none focus:border-[#0051ff]"
+            />
+          </div>
+
+          <!-- Password Input -->
+          <div class="mb-6">
+            <label
+              for="password"
+              class="mb-2 block font-manrope text-sm font-bold text-[#102033]"
+            >
+              Password
+            </label>
+            <input
+              type="password"
+              id="password"
+              placeholder="••••••••"
+              class="w-full rounded-lg border border-[rgba(0,71,171,0.16)] bg-white px-4 py-2 font-manrope text-sm text-[#102033] outline-none focus:border-[#0051ff]"
+            />
+          </div>
+
+          <!-- Login Button -->
+          <button
+            id="login-button"
+            type="button"
+            class="w-full rounded-full bg-[#0051ff] px-4 py-2 font-manrope text-sm font-bold text-white shadow-[0_8px_18px_rgba(0,71,171,0.08)] hover:bg-[#0047ab] transition-colors"
+          >
+            Log in
+          </button>
+
+          <!-- Signup Link -->
+          <p class="mt-6 text-center font-manrope text-sm text-[#637083]">
+            Don't have an account?
+            <a
+              href="./signup.html"
+              class="font-bold text-[#0051ff] hover:text-[#0047ab]"
+            >
+              Sign up
+            </a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <script src="../localStorage/trackerStorage.js" defer></script>
+    <script src="../localStorage/authStorage.js" defer></script>
+    <script src="../auth/login.js" defer></script>
+  </body>
+</html>

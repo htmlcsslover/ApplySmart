@@ -1,0 +1,139 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: "Manrope", sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "Space Grotesk", sans-serif;
+  }
+}
+
+.font-manrope {
+  font-family: "Manrope", sans-serif;
+}
+
+.font-space-grotesk,
+.font-space {
+  font-family: "Space Grotesk", sans-serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #fff7f5;
+}
+
+nav {
+  position: relative;
+  z-index: 10;
+  overflow: visible;
+  background: rgba(236, 178, 167, 0.86);
+  box-shadow: 0 12px 26px rgba(117, 30, 30, 0.22);
+}
+
+#hero-section {
+  position: relative;
+  overflow: hidden;
+  background: #fff3ef;
+}
+
+.hero-waves,
+.hero-waves::before,
+.hero-waves::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero-waves {
+  background:
+    radial-gradient(ellipse at 18% 28%, rgba(185, 28, 28, 0.72) 0 12%, transparent 34%),
+    radial-gradient(ellipse at 66% 18%, rgba(255, 190, 113, 0.76) 0 10%, transparent 32%),
+    radial-gradient(ellipse at 84% 66%, rgba(255, 228, 230, 0.92) 0 14%, transparent 38%),
+    radial-gradient(ellipse at 34% 82%, rgba(220, 38, 38, 0.5) 0 11%, transparent 34%);
+  filter: blur(38px);
+  opacity: 0.98;
+  transform: scale(1.16);
+  animation: shape-drift 24s ease-in-out infinite alternate;
+}
+
+.hero-waves::before,
+.hero-waves::after {
+  content: "";
+  filter: blur(42px);
+  opacity: 0.9;
+  mix-blend-mode: multiply;
+}
+
+.hero-waves::before {
+  background:
+    radial-gradient(ellipse at 72% 42%, rgba(251, 143, 152, 0.74) 0 10%, transparent 30%),
+    radial-gradient(ellipse at 42% 34%, rgba(255, 181, 105, 0.7) 0 8%, transparent 28%),
+    radial-gradient(ellipse at 24% 68%, rgba(255, 214, 221, 0.78) 0 12%, transparent 34%);
+  transform: scale(1.2);
+  animation: shape-float 18s ease-in-out infinite;
+}
+
+.hero-waves::after {
+  background:
+    radial-gradient(ellipse at 52% 58%, rgba(255, 190, 113, 0.62) 0 10%, transparent 34%),
+    radial-gradient(ellipse at 12% 48%, rgba(220, 38, 38, 0.46) 0 9%, transparent 31%),
+    radial-gradient(ellipse at 78% 82%, rgba(255, 228, 230, 0.86) 0 11%, transparent 32%);
+  transform: scale(1.24);
+  animation: shape-float-reverse 21s ease-in-out infinite;
+}
+
+@keyframes shape-drift {
+  from {
+    background-position: 0% 8%, 82% 0%, 100% 72%, 18% 100%;
+    transform: translate3d(-4%, -2%, 0) scale(1.16) rotate(-3deg);
+  }
+
+  to {
+    background-position: 22% 18%, 62% 16%, 82% 54%, 38% 78%;
+    transform: translate3d(4%, 3%, 0) scale(1.24) rotate(4deg);
+  }
+}
+
+@keyframes shape-float {
+  0%,
+  100% {
+    background-position: 80% 40%, 36% 24%, 12% 72%;
+    transform: translate3d(-3%, 2%, 0) scale(1.2) rotate(2deg);
+  }
+
+  50% {
+    background-position: 56% 52%, 50% 38%, 34% 58%;
+    transform: translate3d(4%, -3%, 0) scale(1.28) rotate(-5deg);
+  }
+}
+
+@keyframes shape-float-reverse {
+  0%,
+  100% {
+    background-position: 50% 62%, 6% 52%, 82% 88%;
+    transform: translate3d(4%, -2%, 0) scale(1.24) rotate(-4deg);
+  }
+
+  50% {
+    background-position: 66% 48%, 20% 36%, 68% 70%;
+    transform: translate3d(-4%, 3%, 0) scale(1.16) rotate(5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-waves,
+  .hero-waves::before,
+  .hero-waves::after {
+    animation: none;
+  }
+}

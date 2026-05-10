@@ -1,0 +1,219 @@
+const trackerConfig = {
+  selectedMonth: 4,
+  selectedYear: 2025,
+  years: [2026, 2025, 2024, 2023],
+  monthLabels: [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ],
+  contributions: {
+    "2025-11-06": 2,
+    "2025-11-28": 4,
+    "2025-12-12": 1,
+    "2025-12-18": 3,
+    "2026-03-04": 5,
+    "2026-03-05": 4,
+    "2026-03-12": 3,
+    "2026-04-24": 5,
+    "2025-05-14": 1,
+    "2025-06-09": 2,
+    "2025-07-21": 1,
+    "2025-08-18": 3,
+    "2025-09-11": 2,
+    "2025-10-23": 2,
+    "2026-01-16": 1,
+    "2026-02-20": 3,
+  },
+};
+
+function getContributionLevel(count) {
+  if (count >= 5) return 4;
+  if (count >= 3) return 3;
+  if (count >= 2) return 2;
+  if (count >= 1) return 1;
+  return 0;
+}
+
+function formatDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function addDays(date, days) {
+  const nextDate = new Date(date);
+  nextDate.setDate(nextDate.getDate() + days);
+
+  return nextDate;
+}
+
+function getTrackerDates(year, month) {
+  const startDate = new Date(year, month, 1);
+  const endDate = new Date(year + 1, month, 0);
+  const firstSunday = addDays(startDate, -startDate.getDay());
+  const dates = [];
+
+  for (let date = firstSunday; date <= endDate; date = addDays(date, 1)) {
+    dates.push(new Date(date));
+  }
+
+  while (dates.length % 7 !== 0) {
+    dates.push(addDays(dates[dates.length - 1], 1));
+  }
+
+  return dates;
+}
+
+function getVisibleMonthLabels(startMonth) {
+  return Array.from({ length: 12 }, (_, index) => {
+    const monthIndex = (startMonth + index) % 12;
+
+    return {
+      label: trackerConfig.monthLabels[monthIndex],
+      monthIndex,
+      yearOffset: startMonth + index >= 12 ? 1 : 0,
+    };
+  });
+}
+
+function getMonthColumnPositions(dates, year, month) {
+  return getVisibleMonthLabels(month).map(({ label, monthIndex, yearOffset }) => {
+    const labelYear = year + yearOffset;
+    const monthStart = new Date(labelYear, monthIndex, 1);
+    const column = Math.floor(
+      (monthStart - dates[0]) / (1000 * 60 * 60 * 24 * 7),
+    );
+
+    return { label, column };
+  });
+}
+
+function getContributionTotal(dates, contributions) {
+  return dates.reduce((total, date) => {
+    return total + (contributions[formatDateKey(date)] || 0);
+  }, 0);
+}
+
+function renderTracker() {
+  const title = document.getElementById("tracker-title");
+  const monthRow = document.getElementById("tracker-months");
+  const grid = document.getElementById("tracker-grid");
+  const yearPicker = document.getElementById("year-picker");
+
+  if (!title || !monthRow || !grid || !yearPicker) return;
+
+  const { selectedMonth, selectedYear, contributions, years } = trackerConfig;
+  const dates = getTrackerDates(selectedYear, selectedMonth);
+  const total = getContributionTotal(dates, contributions);
+  const orderedYears = [...years].sort((a, b) => a - b);
+  const minYear = orderedYears[0];
+  const maxYear = orderedYears[orderedYears.length - 1];
+  const isFirstMonth = selectedYear === minYear && selectedMonth === 0;
+  const isLastMonth = selectedYear === maxYear && selectedMonth === 11;
+
+  title.textContent = `${total} ${total === 1 ? "application" : "applications"} from ${trackerConfig.monthLabels[selectedMonth]} ${selectedYear}`;
+  grid.style.gridTemplateColumns = `repeat(${dates.length / 7}, 10px)`;
+
+  monthRow.innerHTML = getMonthColumnPositions(dates, selectedYear, selectedMonth)
+    .map(({ label, column }) => {
+      return `<span style="grid-column-start: ${column + 1}">${label}</span>`;
+    })
+    .join("");
+
+  grid.innerHTML = dates
+    .map((date) => {
+      const dateKey = formatDateKey(date);
+      const count = contributions[dateKey] || 0;
+      const level = getContributionLevel(count);
+      const isOutsideRange =
+        date < new Date(selectedYear - 1, 4, 1) ||
+        date > new Date(selectedYear, 3, 30);
+
+      return `
+        <span
+          class="day-cell level-${level}${isOutsideRange ? " is-outside-range" : ""}"
+          title="${dateKey}: ${count} applications"
+        ></span>
+      `;
+    })
+    .join("");
+
+  yearPicker.innerHTML = `
+    <button class="year-arrow" type="button" data-direction="previous" ${isFirstMonth ? "disabled" : ""} aria-label="Previous month">
+      &lt;
+    </button>
+    <select class="pagination-dropdown month-dropdown" aria-label="Select month">
+      ${trackerConfig.monthLabels
+        .map((month, monthIndex) => {
+          return `<option value="${monthIndex}" ${monthIndex === selectedMonth ? "selected" : ""}>${month}</option>`;
+        })
+        .join("")}
+    </select>
+    <select class="pagination-dropdown year-dropdown" aria-label="Select year">
+      ${orderedYears
+        .map((year) => {
+          return `<option value="${year}" ${year === selectedYear ? "selected" : ""}>${year}</option>`;
+        })
+        .join("")}
+    </select>
+    <button class="year-arrow" type="button" data-direction="next" ${isLastMonth ? "disabled" : ""} aria-label="Next month">
+      &gt;
+    </button>
+  `;
+
+  yearPicker.querySelectorAll("[data-direction]").forEach((control) => {
+    control.addEventListener("click", () => {
+      changeSelectedMonth(control.dataset.direction === "next" ? 1 : -1);
+    });
+  });
+
+  yearPicker.querySelector(".month-dropdown").addEventListener("change", (event) => {
+    setSelectedMonth(Number(event.target.value));
+  });
+
+  yearPicker.querySelector(".year-dropdown").addEventListener("change", (event) => {
+    setSelectedYear(Number(event.target.value));
+  });
+
+}
+
+function setSelectedMonth(month) {
+  trackerConfig.selectedMonth = month;
+  renderTracker();
+}
+
+function setSelectedYear(year) {
+  if (!trackerConfig.years.includes(year)) return;
+
+  trackerConfig.selectedYear = year;
+  renderTracker();
+}
+
+function changeSelectedMonth(direction) {
+  const nextDate = new Date(
+    trackerConfig.selectedYear,
+    trackerConfig.selectedMonth + direction,
+    1,
+  );
+  const nextYear = nextDate.getFullYear();
+
+  if (!trackerConfig.years.includes(nextYear)) return;
+
+  trackerConfig.selectedMonth = nextDate.getMonth();
+  trackerConfig.selectedYear = nextYear;
+  renderTracker();
+}
+
+renderTracker();

@@ -1,0 +1,482 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Manrope:wght@200;300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link href="../style/main.css" rel="stylesheet" />
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #fff7f5;
+      }
+
+      nav {
+        position: relative;
+        z-index: 10;
+        overflow: visible;
+      }
+
+      #hero-section {
+        color: #102033;
+      }
+
+      .tracker-shell {
+        width: min(100%, 860px);
+      }
+
+      .tracker-main {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .tracker-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 10px;
+      }
+
+      .tracker-header h1 {
+        color: #102033;
+        font-size: 16px;
+        line-height: 1.4;
+      }
+
+      .tracker-settings {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 0;
+        color: #8b949e;
+        background: transparent;
+        font: inherit;
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      .tracker-settings span {
+        width: 0;
+        height: 0;
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+        border-top: 5px solid #8b949e;
+      }
+
+      .yearly-tracker {
+        position: relative;
+        display: grid;
+        grid-template-columns: 36px 1fr;
+        grid-template-rows: 18px auto auto auto;
+        column-gap: 8px;
+        width: 100%;
+        padding: 18px 16px 14px;
+        border: 1px solid rgba(0, 71, 171, 0.16);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.72);
+        box-shadow: 0 24px 60px rgba(0, 71, 171, 0.12);
+        backdrop-filter: blur(16px);
+      }
+
+      .month-row {
+        display: grid;
+        grid-template-columns: repeat(53, 10px);
+        gap: 3px;
+        width: max-content;
+        min-width: 100%;
+        color: #53657a;
+        font-size: 12px;
+        line-height: 1;
+      }
+
+      .tracker-grid-scroll {
+        display: grid;
+        grid-column: 2;
+        grid-row: 1 / 3;
+        grid-template-rows: 18px auto;
+        gap: 0;
+        min-width: 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: 4px;
+      }
+
+      .tracker-grid-scroll::-webkit-scrollbar {
+        height: 8px;
+      }
+
+      .tracker-grid-scroll::-webkit-scrollbar-track {
+        background: rgba(0, 71, 171, 0.08);
+        border-radius: 999px;
+      }
+
+      .tracker-grid-scroll::-webkit-scrollbar-thumb {
+        background: rgba(0, 71, 171, 0.32);
+        border-radius: 999px;
+      }
+
+      .weekday-row {
+        display: grid;
+        grid-column: 1;
+        grid-row: 2;
+        grid-template-rows: repeat(7, 10px);
+        gap: 3px;
+        color: #53657a;
+        font-size: 12px;
+        line-height: 10px;
+      }
+
+      .weekday-row span:nth-child(1) {
+        grid-row: 2;
+      }
+
+      .weekday-row span:nth-child(2) {
+        grid-row: 4;
+      }
+
+      .weekday-row span:nth-child(3) {
+        grid-row: 6;
+      }
+
+      .contribution-grid {
+        display: grid;
+        grid-auto-flow: column;
+        grid-template-rows: repeat(7, 10px);
+        gap: 3px;
+        width: max-content;
+        min-width: 100%;
+      }
+
+      .yearly-tracker.is-month-view {
+        padding-right: 22px;
+      }
+
+      .yearly-tracker.is-month-view .tracker-grid-scroll {
+        grid-column: 1 / -1;
+        width: 100%;
+        justify-content: start;
+        overflow-x: hidden;
+      }
+
+      .yearly-tracker.is-month-view .contribution-grid {
+        grid-auto-flow: row;
+        width: max-content;
+        min-width: 0;
+        justify-content: start;
+      }
+
+      .yearly-tracker.is-month-view .month-row {
+        width: max-content;
+        min-width: 0;
+        justify-content: start;
+      }
+
+      .yearly-tracker.is-month-view .day-cell {
+        width: var(--monthly-cell-size, 30px);
+        height: var(--monthly-cell-size, 30px);
+        border-radius: 7px;
+      }
+
+      .yearly-tracker.is-month-view .weekday-row {
+        display: none;
+      }
+
+      .day-cell {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        background: #eef2f7;
+      }
+
+      .day-cell.is-outside-range {
+        opacity: 0.35;
+      }
+
+      .day-cell.level-0 {
+        background: #eef2f7;
+      }
+
+      .day-cell.level-1 {
+        background: #b9d5ff;
+      }
+
+      .day-cell.level-2 {
+        background: #73a8f5;
+      }
+
+      .day-cell.level-3 {
+        background: #2f7ee6;
+      }
+
+      .day-cell.level-4 {
+        background: #0047ab;
+      }
+
+      .tracker-footer {
+        display: flex;
+        grid-column: 2;
+        grid-row: 3;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 10px;
+        color: #637083;
+        font-size: 12px;
+      }
+
+      .yearly-tracker.is-month-view .tracker-footer {
+        display: flex;
+        grid-column: 1 / -1;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+        gap: 12px;
+        width: max-content;
+        margin-left: 0;
+      }
+
+      .tracker-footer a {
+        color: #637083;
+        text-decoration: none;
+      }
+
+      .tracker-footer a:hover {
+        color: #0047ab;
+      }
+
+      .tracker-legend {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .yearly-tracker.is-month-view .tracker-legend {
+        justify-content: flex-start;
+      }
+
+      .year-pagination {
+        display: flex;
+        grid-column: 1 / -1;
+        grid-row: 4;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(0, 71, 171, 0.12);
+      }
+
+      .pagination-dropdown {
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        height: 36px;
+        min-width: 110px;
+        padding: 0 38px 0 16px;
+        border: 1px solid rgba(0, 71, 171, 0.16);
+        border-radius: 999px;
+        background-color: rgba(255, 255, 255, 0.88);
+        background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%230047AB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 16px center;
+        background-size: 12px 8px;
+        color: #102033;
+        font-family: "Manrope", sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 36px;
+        cursor: pointer;
+        outline: none;
+      }
+
+      .month-dropdown {
+        min-width: 116px;
+      }
+
+      .year-dropdown {
+        min-width: 104px;
+      }
+
+      .year-arrow {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border: 1px solid rgba(0, 71, 171, 0.16);
+        border-radius: 50%;
+        color: #0047ab;
+        background: rgba(255, 255, 255, 0.88);
+        font: inherit;
+        font-size: 18px;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 8px 18px rgba(0, 71, 171, 0.1);
+      }
+
+      .year-arrow:disabled {
+        color: rgba(0, 71, 171, 0.26);
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
+      .view-reset-button {
+        height: 36px;
+        border: 1px solid rgba(0, 71, 171, 0.16);
+        border-radius: 999px;
+        color: #0047ab;
+        background: rgba(255, 255, 255, 0.88);
+        font-family: "Manrope", sans-serif;
+        font-size: 14px;
+        font-weight: 800;
+        padding: 0 16px;
+        cursor: pointer;
+        box-shadow: 0 8px 18px rgba(0, 71, 171, 0.08);
+      }
+
+      .view-reset-button:disabled {
+        color: rgba(0, 71, 171, 0.34);
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
+      .year-arrow[hidden],
+      .view-reset-button[hidden] {
+        display: none;
+      }
+
+      @media (max-width: 860px) {
+        .tracker-shell {
+          width: 100%;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .tracker-header,
+        .tracker-footer {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .year-pagination {
+          justify-content: center;
+        }
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="../localStorage/trackerStorage.js" defer></script>
+    <script src="../config/yearlyTracker.js" defer></script>
+  </head>
+  <body>
+    <section>
+      <nav class="">
+        <div
+          class="py-4 px-5 flex items-center justify-between lg:px-40 lg:p-5"
+        >
+          <span
+            class="text-2xl font-extrabold font-manrope cursor-pointer lg:text-4xl"
+          >
+            <span class="text-[#0051ff]">ApplySmart</span>
+          </span>
+        </div>
+      </nav>
+    </section>
+
+    <section id="hero-section" class="h-150 px-5 flex flex-col">
+      <div class="lg:ml-35 lg:mt-10">
+        <div class="tracker-shell">
+          <div class="tracker-main">
+            <div class="tracker-header">
+              <h1 class="font-manrope font-bold" id="tracker-title"></h1>
+            </div>
+
+            <div class="yearly-tracker" id="yearly-tracker">
+              <div class="weekday-row" aria-hidden="true">
+                <span>Mon</span>
+                <span>Wed</span>
+                <span>Fri</span>
+              </div>
+              <div class="tracker-grid-scroll">
+                <div class="month-row" id="tracker-months"></div>
+                <div class="contribution-grid" id="tracker-grid"></div>
+              </div>
+
+
+
+
+              <div class="tracker-footer">
+                <a href="#" aria-label="Learn how contributions are counted">
+                  Application heatmap by day
+                </a>
+                <div
+                  class="tracker-legend"
+                  aria-label="Contribution color legend"
+                >
+                  <span>Less</span>
+                  <span class="day-cell level-0"></span>
+                  <span class="day-cell level-1"></span>
+                  <span class="day-cell level-2"></span>
+                  <span class="day-cell level-3"></span>
+                  <span class="day-cell level-4"></span>
+                  <span>More</span>
+                </div>
+
+
+
+
+              </div>
+              <div
+                class="year-pagination"
+                id="year-picker"
+                aria-label="Contribution years"
+              >
+                <button
+                  class="year-arrow"
+                  id="tracker-prev-month"
+                  type="button"
+                  aria-label="Previous month"
+                >
+                  &lt;
+                </button>
+                <select
+                  class="pagination-dropdown month-dropdown"
+                  id="tracker-month-select"
+                  aria-label="Select month"
+                ></select>
+                <select
+                  class="pagination-dropdown year-dropdown"
+                  id="tracker-year-select"
+                  aria-label="Select year"
+                ></select>
+                <button
+                  class="year-arrow"
+                  id="tracker-next-month"
+                  type="button"
+                  aria-label="Next month"
+                >
+                  &gt;
+                </button>
+                <button
+                  class="view-reset-button"
+                  id="tracker-year-view"
+                  type="button"
+                  hidden
+                >
+                  Year view
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: "Manrope", sans-serif;
+  }
+}
+
+.font-manrope {
+  font-family: "Manrope", sans-serif;
+}
+
+.font-space-grotesk,
+.font-space {
+  font-family: "Space Grotesk", sans-serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #fff7f5;
+}
+
+nav {
+  position: relative;
+  z-index: 10;
+  overflow: visible;
+  background: #0047AB;
+  box-shadow: 0 12px 26px rgba(117, 30, 30, 0.22);
+}
+

@@ -1,0 +1,148 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Manrope:wght@200;300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link href="../style/main.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="../localStorage/trackerStorage.js" defer></script>
+    <script src="../config/yearlyTracker.js" defer></script>
+  </head>
+  <body class="m-0 min-h-screen bg-[#fff7f5]">
+    <section>
+      <nav class="relative z-10 overflow-visible">
+        <div
+          class="flex items-center justify-between px-5 py-4 lg:px-40 lg:p-5"
+        >
+          <span
+            class="cursor-pointer font-manrope text-2xl font-extrabold lg:text-4xl"
+          >
+            <span class="text-[#0051ff]">ApplySmart</span>
+          </span>
+        </div>
+      </nav>
+    </section>
+
+    <section
+      id="hero-section"
+      class="flex h-[600px] flex-col px-5 text-[#102033]"
+    >
+      <div class="lg:ml-[8.75rem] lg:mt-10">
+        <div class="w-full max-w-[860px]">
+          <div class="min-w-0 flex-1">
+            <div
+              class="mb-[10px] flex items-center justify-between gap-4 max-md:flex-col max-md:items-start"
+            >
+              <h1
+                class="font-manrope text-[16px] font-bold leading-[1.4] text-[#102033]"
+                id="tracker-title"
+              ></h1>
+            </div>
+
+            <div
+              class="relative grid w-full gap-x-2 rounded-[10px] border border-[rgba(0,71,171,0.16)] bg-[rgba(255,255,255,0.72)] px-4 pt-[18px] pb-[14px] shadow-[0_24px_60px_rgba(0,71,171,0.12)] backdrop-blur-[16px] [grid-template-columns:36px_1fr] [grid-template-rows:18px_auto_auto_auto]"
+              id="yearly-tracker"
+            >
+              <div
+                class="grid gap-[3px] text-[12px] leading-[10px] text-[#53657a] [grid-column:1] [grid-row:2] [grid-template-rows:repeat(7,10px)]"
+                id="tracker-weekdays"
+                aria-hidden="true"
+              >
+                <span class="[grid-row:2]">Mon</span>
+                <span class="[grid-row:4]">Wed</span>
+                <span class="[grid-row:6]">Fri</span>
+              </div>
+
+              <div
+                class="grid min-w-0 overflow-x-auto overflow-y-hidden pb-1 [grid-column:2] [grid-row:1/3] [grid-template-rows:18px_auto]"
+                id="tracker-grid-scroll"
+              >
+                <div
+                  class="grid w-max min-w-full gap-[3px] text-[12px] leading-none text-[#53657a] [grid-template-columns:repeat(53,10px)]"
+                  id="tracker-months"
+                ></div>
+                <div
+                  class="grid w-max min-w-full auto-cols-auto grid-flow-col gap-[3px] [grid-template-rows:repeat(7,10px)]"
+                  id="tracker-grid"
+                ></div>
+              </div>
+
+              <div
+                class="mt-[10px] flex items-center justify-between gap-4 text-[12px] text-[#637083] max-md:flex-col max-md:items-start [grid-column:2] [grid-row:3]"
+                id="tracker-footer"
+              >
+                <a
+                  class="text-[#637083] no-underline hover:text-[#0047ab]"
+                  href="#"
+                  aria-label="Learn how contributions are counted"
+                >
+                  Application heatmap by day
+                </a>
+                <div
+                  class="flex items-center gap-1"
+                  id="tracker-legend"
+                  aria-label="Contribution color legend"
+                >
+                  <span>Less</span>
+                  <span class="h-[10px] w-[10px] rounded-[3px] bg-[#eef2f7]"></span>
+                  <span class="h-[10px] w-[10px] rounded-[3px] bg-[#b9d5ff]"></span>
+                  <span class="h-[10px] w-[10px] rounded-[3px] bg-[#73a8f5]"></span>
+                  <span class="h-[10px] w-[10px] rounded-[3px] bg-[#2f7ee6]"></span>
+                  <span class="h-[10px] w-[10px] rounded-[3px] bg-[#0047ab]"></span>
+                  <span>More</span>
+                </div>
+              </div>
+
+              <div
+                class="mt-[14px] flex flex-wrap items-center justify-center gap-3 border-t border-[rgba(0,71,171,0.12)] pt-[14px] [grid-column:1/-1] [grid-row:4]"
+                id="year-picker"
+                aria-label="Contribution years"
+              >
+                <button
+                  class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[rgba(0,71,171,0.16)] bg-[rgba(255,255,255,0.88)] text-[18px] font-black text-[#0047ab] shadow-[0_8px_18px_rgba(0,71,171,0.1)] disabled:cursor-not-allowed disabled:text-[rgba(0,71,171,0.26)] disabled:shadow-none"
+                  id="tracker-prev-month"
+                  type="button"
+                  aria-label="Previous month"
+                >
+                  &lt;
+                </button>
+                <select
+                  class="h-9 min-w-[116px] cursor-pointer rounded-full border border-[rgba(0,71,171,0.16)] bg-[rgba(255,255,255,0.88)] px-4 font-manrope text-[15px] leading-9 font-bold text-[#102033] outline-none"
+                  id="tracker-month-select"
+                  aria-label="Select month"
+                ></select>
+                <select
+                  class="h-9 min-w-[104px] cursor-pointer rounded-full border border-[rgba(0,71,171,0.16)] bg-[rgba(255,255,255,0.88)] px-4 font-manrope text-[15px] leading-9 font-bold text-[#102033] outline-none"
+                  id="tracker-year-select"
+                  aria-label="Select year"
+                ></select>
+                <button
+                  class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[rgba(0,71,171,0.16)] bg-[rgba(255,255,255,0.88)] text-[18px] font-black text-[#0047ab] shadow-[0_8px_18px_rgba(0,71,171,0.1)] disabled:cursor-not-allowed disabled:text-[rgba(0,71,171,0.26)] disabled:shadow-none"
+                  id="tracker-next-month"
+                  type="button"
+                  aria-label="Next month"
+                >
+                  &gt;
+                </button>
+                <button
+                  class="h-9 cursor-pointer rounded-full border border-[rgba(0,71,171,0.16)] bg-[rgba(255,255,255,0.88)] px-4 font-manrope text-[14px] font-extrabold text-[#0047ab] shadow-[0_8px_18px_rgba(0,71,171,0.08)] disabled:cursor-not-allowed disabled:text-[rgba(0,71,171,0.34)] disabled:shadow-none"
+                  id="tracker-year-view"
+                  type="button"
+                  hidden
+                >
+                  Year view
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

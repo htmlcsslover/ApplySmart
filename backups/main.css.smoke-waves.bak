@@ -1,0 +1,133 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: "Manrope", sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "Space Grotesk", sans-serif;
+  }
+}
+
+.font-manrope {
+  font-family: "Manrope", sans-serif;
+}
+
+.font-space-grotesk,
+.font-space {
+  font-family: "Space Grotesk", sans-serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #fff7f5;
+}
+
+#hero-section {
+  position: relative;
+  min-height: calc(100vh - 80px);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(255, 181, 105, 0.9), transparent 28%),
+    linear-gradient(135deg, #b91c1c 0%, #dc2626 32%, #fca5a5 72%, #ffe4e6 100%);
+}
+
+.hero-waves,
+.hero-waves::before,
+.hero-waves::after {
+  position: absolute;
+  inset: -18%;
+  pointer-events: none;
+}
+
+.hero-waves {
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(255, 196, 125, 0.72) 0 12%, transparent 44%),
+    repeating-radial-gradient(
+      ellipse at 50% 50%,
+      rgba(255, 255, 255, 0.28) 0 2px,
+      transparent 3px 34px
+    );
+  filter: blur(1px);
+  opacity: 0.95;
+  animation: wave-drift 18s ease-in-out infinite alternate;
+}
+
+.hero-waves::before,
+.hero-waves::after {
+  content: "";
+  mix-blend-mode: screen;
+}
+
+.hero-waves::before {
+  background:
+    repeating-radial-gradient(
+      ellipse at 28% 42%,
+      transparent 0 26px,
+      rgba(255, 226, 232, 0.42) 28px 31px,
+      transparent 34px 62px
+    );
+  transform: rotate(-9deg);
+  animation: wave-slide 14s ease-in-out infinite;
+}
+
+.hero-waves::after {
+  background:
+    repeating-radial-gradient(
+      ellipse at 70% 58%,
+      transparent 0 22px,
+      rgba(255, 141, 94, 0.34) 24px 27px,
+      transparent 30px 58px
+    );
+  transform: rotate(10deg);
+  animation: wave-slide-reverse 16s ease-in-out infinite;
+}
+
+@keyframes wave-drift {
+  from {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+
+  to {
+    transform: translate3d(2%, 1%, 0) scale(1.08);
+  }
+}
+
+@keyframes wave-slide {
+  0%,
+  100% {
+    transform: translate3d(-3%, 0, 0) rotate(-9deg) scale(1);
+  }
+
+  50% {
+    transform: translate3d(4%, 3%, 0) rotate(-6deg) scale(1.06);
+  }
+}
+
+@keyframes wave-slide-reverse {
+  0%,
+  100% {
+    transform: translate3d(3%, 1%, 0) rotate(10deg) scale(1.04);
+  }
+
+  50% {
+    transform: translate3d(-4%, -2%, 0) rotate(7deg) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-waves,
+  .hero-waves::before,
+  .hero-waves::after {
+    animation: none;
+  }
+}

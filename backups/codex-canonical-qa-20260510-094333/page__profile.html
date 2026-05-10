@@ -1,0 +1,196 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Manrope:wght@200;300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link href="../style/main.css" rel="stylesheet" />
+    <script>
+      (() => {
+        const savedTheme = localStorage.getItem("APPLYSMART_THEME");
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (savedTheme === "dark" || (!savedTheme && prefersDark)) {
+          document.documentElement.classList.add("dark");
+        }
+      })();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <script src="../localStorage/trackerStorage.js" defer></script>
+    <script src="../localStorage/authStorage.js" defer></script>
+    <script src="../auth/dashboardAuth.js" defer></script>
+
+    <script type="module">
+      import { initThemeToggle } from "../config/theme/themeToggle.js";
+      import { renderProfilePage } from "../config/profile/profileRenderer.js";
+      import { getUserProfile, removeUserProfile } from "../config/profile/profileStorage.js";
+
+      document.addEventListener("DOMContentLoaded", () => {
+        initThemeToggle();
+        
+        // Render profile page
+        const savedProfile = getUserProfile();
+        if (savedProfile) {
+          document.getElementById("profileContent").innerHTML = renderProfilePage();
+          
+          // Add Remove Profile button functionality
+          const removeProfileBtn = document.getElementById("removeProfileBtn");
+          if (removeProfileBtn) {
+            removeProfileBtn.addEventListener("click", showDeleteModal);
+          }
+        } else {
+          document.getElementById("profileContent").innerHTML = `
+            <div class="text-center py-12">
+              <h1 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">No Profile Data</h1>
+              <p class="text-slate-600 dark:text-slate-400">Upload your resume to generate your career profile.</p>
+              <a href="dashboard.html" class="inline-block mt-4 rounded-xl bg-blue-600 px-6 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400">
+                Go to Dashboard
+              </a>
+            </div>
+          `;
+        }
+
+        // Keyboard navigation for modal
+        document.addEventListener("keydown", handleModalKeydown);
+      });
+
+      function showDeleteModal() {
+        const modal = document.getElementById("deleteProfileModal");
+        if (modal) {
+          modal.classList.remove("hidden");
+          // Focus on cancel button for accessibility
+          const cancelBtn = document.getElementById("deleteProfileCancelBtn");
+          if (cancelBtn) cancelBtn.focus();
+        }
+      }
+
+      function hideDeleteModal() {
+        const modal = document.getElementById("deleteProfileModal");
+        if (modal) modal.classList.add("hidden");
+      }
+
+      function handleModalKeydown(event) {
+        if (event.key === "Escape") {
+          hideDeleteModal();
+        }
+      }
+
+      function confirmDelete() {
+        removeUserProfile();
+        hideDeleteModal();
+        document.getElementById("profileContent").innerHTML = `
+          <div class="text-center py-12">
+            <h1 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">Profile Removed</h1>
+            <p class="text-slate-600 dark:text-slate-400">Your profile has been cleared.</p>
+            <a href="dashboard.html" class="inline-block mt-4 rounded-xl bg-blue-600 px-6 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400">
+              Go to Dashboard
+            </a>
+          </div>
+        `;
+      }
+
+      // Expose functions to global scope for onclick handlers
+      window.showDeleteModal = showDeleteModal;
+      window.hideDeleteModal = hideDeleteModal;
+      window.confirmDelete = confirmDelete;
+    </script>
+  </head>
+
+  <body
+    class="m-0 min-h-screen overflow-x-hidden bg-slate-50 text-slate-950 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100"
+  >
+    <!-- Delete Profile Modal -->
+    <div
+      id="deleteProfileModal"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="deleteProfileModalTitle"
+    >
+      <div class="mx-4 max-w-md w-full rounded-2xl border border-red-200 bg-white p-6 shadow-xl dark:border-red-900 dark:bg-slate-900">
+        <div class="mb-4">
+          <h3
+            id="deleteProfileModalTitle"
+            class="text-xl font-bold text-red-600 dark:text-red-400"
+          >
+            Delete Profile?
+          </h3>
+          <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+            This will permanently remove your registered resume profile, parsed analysis data, suggested roles, and stored career insights.
+          </p>
+        </div>
+        <div class="flex justify-end gap-3">
+          <button
+            id="deleteProfileCancelBtn"
+            type="button"
+            onclick="hideDeleteModal()"
+            class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:bg-slate-800"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onclick="confirmDelete()"
+            class="rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 dark:bg-red-500 dark:hover:bg-red-400"
+          >
+            Delete Profile
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <header
+      class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl transition-colors duration-300 dark:border-slate-800 dark:bg-slate-950/85"
+    >
+      <nav
+        class="mx-auto flex min-w-0 max-w-7xl flex-col items-stretch gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 lg:px-8"
+        aria-label="Profile navigation"
+      >
+        <a
+          href="dashboard.html"
+          class="min-w-0 text-center font-manrope text-2xl font-extrabold tracking-tight text-blue-600 transition hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 sm:text-left sm:text-3xl"
+        >
+          ApplySmart
+        </a>
+
+        <div class="flex min-w-0 flex-wrap items-center justify-center gap-2 sm:justify-end sm:gap-3">
+          <a
+            href="dashboard.html"
+            class="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-blue-700 dark:hover:bg-slate-800"
+          >
+            Dashboard
+          </a>
+          <button
+            id="themeToggle"
+            type="button"
+            class="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-blue-700 dark:hover:bg-slate-800"
+            aria-label="Toggle dark mode"
+          >
+            <span id="themeToggleLabel">Dark</span>
+            <span aria-hidden="true">Mode</span>
+          </button>
+
+          <button
+            id="logout-button"
+            type="button"
+            class="min-h-11 rounded-full bg-blue-600 px-4 py-2 font-manrope text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-blue-500 dark:hover:bg-blue-400"
+          >
+            Log out
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main id="profileContent" class="min-h-screen">
+      <!-- Profile content will be rendered here by profileRenderer -->
+    </main>
+  </body>
+</html>

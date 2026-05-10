@@ -1,0 +1,556 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Manrope:wght@200;300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link href="../style/main.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <script src="../localStorage/trackerStorage.js" defer></script>
+    <script src="../localStorage/authStorage.js" defer></script>
+    <script src="../auth/dashboardAuth.js" defer></script>
+    <script src="../config/tableTracker/state.js" defer></script>
+    <script src="../config/tableTracker/display.js" defer></script>
+    <script src="../config/tableTracker/statusStyles.js" defer></script>
+    <script src="../config/tableTracker/render.js" defer></script>
+    <script src="../config/tableTracker/rowActions.js" defer></script>
+    <script src="../config/tableTracker/form.js" defer></script>
+    <script src="../config/tableTracker/modals.js" defer></script>
+    <script src="../config/tableTracker/events.js" defer></script>
+    <script src="../config/tableTracker/init.js" defer></script>
+
+    <script type="module">
+      import { initResumeUpload } from "../config/resume/resumeUpload.js";
+      import { initLocalMlUi } from "../config/ml/mlUi.js";
+
+      document.addEventListener("DOMContentLoaded", () => {
+        initResumeUpload();
+        initLocalMlUi();
+      });
+    </script>
+  </head>
+
+  <body class="m-0 min-h-screen bg-[#fff7f5]">
+    <!-- NAVBAR SECTION -->
+    <section>
+      <nav class="relative z-10 overflow-visible">
+        <div
+          class="flex items-center justify-between px-5 py-4 lg:px-40 lg:p-5"
+        >
+          <span
+            class="cursor-pointer font-manrope text-2xl font-extrabold lg:text-4xl"
+          >
+            <span class="text-[#0051ff]">ApplySmart</span>
+          </span>
+
+          <button
+            id="logout-button"
+            type="button"
+            class="rounded-full border border-[rgba(0,81,255,0.18)] bg-white/80 px-4 py-2 font-manrope text-sm font-bold text-[#0051ff] shadow-[0_8px_18px_rgba(0,71,171,0.08)]"
+          >
+            Log out
+          </button>
+        </div>
+      </nav>
+    </section>
+
+    <!-- MAIN DASHBOARD SECTION -->
+    <section
+      id="hero-section"
+      class="flex min-h-auto flex-col px-5 text-[#102033] mt-10"
+    >
+      <div
+        class="lg:ml-35 font-extrabold text-lg font-space-grotesk mb-10 lg:text-2xl"
+      >
+        <h1 id="dashboard-greeting">Good Morning!</h1>
+      </div>
+
+      <div id="bulkDeleteBar" class="hidden mt-2 mb-2 flex justify-end">
+        <button
+          id="bulkDeleteBtn"
+          type="button"
+          class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded"
+        >
+          Delete Selected
+        </button>
+      </div>
+
+      <div class="mt-2 flex items-start gap-3">
+        <form id="searchForm" class="flex w-full max-w-md gap-2">
+          <input
+            id="searchInput"
+            type="search"
+            class="min-w-0 flex-1 rounded border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="Search applications"
+            aria-label="Search applications"
+          />
+
+          <button
+            id="searchBtn"
+            type="submit"
+            class="rounded bg-blue-500 px-4 py-2 font-manrope text-sm font-bold text-white transition-colors hover:bg-blue-600"
+          >
+            Search
+          </button>
+        </form>
+      </div>
+
+      <div class="flex items-center mt-5">
+        <h1 class="font-manrope">See your current Applications.</h1>
+
+        <div class="flex justify-end ml-auto">
+          <button
+            id="multiSelectBtn"
+            type="button"
+            class="h-8 w-8 rounded-full bg-white shadow flex items-center justify-center text-blue-500 hover:bg-blue-50"
+            aria-label="Select applications"
+            aria-pressed="false"
+            title="Select multiple rows"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15.232 5.232l3.536 3.536M4 20h4l10.293-10.293a1 1 0 000-1.414l-2.586-2.586a1 1 0 00-1.414 0L4 16v4z"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- TABLE CARD -->
+      <div
+        id="tableCard"
+        class="overflow-x-auto bg-white shadow-lg mt-5 rounded-lg min-h-[100px] flex flex-col"
+      >
+        <div class="flex-1 overflow-y-auto">
+          <table class="min-w-full text-left text-sm whitespace-nowrap">
+            <thead class="bg-gray-50 sticky top-0 z-10">
+              <tr>
+                <th class="px-6 py-4 font-semibold text-gray-900">Company</th>
+                <th class="px-6 py-4 font-semibold text-gray-900">Role</th>
+                <th class="px-6 py-4 font-semibold text-gray-900">
+                  Interview Status
+                </th>
+                <th class="px-6 py-4 font-semibold text-gray-900">
+                  Status of Application
+                </th>
+              </tr>
+            </thead>
+
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div
+        class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
+      >
+        <label
+          class="flex flex-col gap-1 font-manrope text-sm font-semibold text-gray-700"
+        >
+          Filter what shows first
+
+          <select
+            id="sortSelect"
+            class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="az">A-Z</option>
+            <option value="company">Company</option>
+            <option value="role">Role</option>
+            <option value="date">Date</option>
+            <option value="interviewStatus">Interview Status</option>
+            <option value="status">Application Status</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- PAGINATION -->
+      <div
+        id="paginationContainer"
+        class="hidden mt-5 flex items-center justify-center gap-4"
+      >
+        <button
+          id="prevPageBtn"
+          type="button"
+          class="px-3 py-1 rounded bg-gray-200 hover:bg-gray-300 text-sm font-medium"
+        >
+          Previous
+        </button>
+
+        <p id="paginationText" class="text-sm text-gray-700"></p>
+
+        <button
+          id="nextPageBtn"
+          type="button"
+          class="px-3 py-1 rounded bg-gray-200 hover:bg-gray-300 text-sm font-medium"
+        >
+          Next
+        </button>
+      </div>
+
+      <!-- ACTION BUTTONS -->
+      <div class="flex items-center justify-center gap-5 mt-5">
+        <button
+          id="clearAllBtn"
+          type="button"
+          class="self-start rounded bg-red-500 py-2 px-6 font-manrope font-bold text-white transition-colors hover:bg-red-600 disabled:cursor-not-allowed disabled:bg-red-300 sm:self-end"
+        >
+          Clear All
+        </button>
+
+        <button
+          id="addBtn"
+          class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded transition-colors"
+        >
+          Add Application
+        </button>
+      </div>
+
+      <!-- APPLICATION FORM -->
+      <div
+        id="formContainer"
+        class="hidden p-6 bg-gray-50 rounded-lg mt-2 shadow-lg"
+      >
+        <h3 id="formTitle" class="text-lg font-semibold mb-4 text-gray-900">
+          Add Application
+        </h3>
+
+        <form id="applicationForm">
+          <input type="hidden" id="editId" />
+
+          <div class="mb-4">
+            <label class="block text-gray-700 font-medium mb-2">Company</label>
+            <input
+              type="text"
+              id="company"
+              class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+              required
+            />
+          </div>
+
+          <div class="mb-4">
+            <label class="block text-gray-700 font-medium mb-2">Role</label>
+            <input
+              type="text"
+              id="role"
+              class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+              required
+            />
+          </div>
+
+          <div class="mb-4">
+            <label class="block text-gray-700 font-medium mb-2"
+              >Interview Status</label
+            >
+            <select
+              id="interviewStatus"
+              class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+              required
+            >
+              <option value="No interview">No interview</option>
+              <option value="Scheduled">Scheduled</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+
+          <div class="mb-4">
+            <label class="block text-gray-700 font-medium mb-2"
+              >Status of Application</label
+            >
+            <select
+              id="status"
+              class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+              required
+            >
+              <option value="In Review">In Review</option>
+              <option value="Hired">Hired</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+
+          <div class="flex gap-2">
+            <button
+              type="submit"
+              class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded transition-colors"
+            >
+              Save
+            </button>
+
+            <button
+              type="button"
+              id="cancelBtn"
+              class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded transition-colors"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- DELETE CONFIRMATION MODAL -->
+      <div
+        id="deleteModal"
+        class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+      >
+        <div class="bg-white rounded-lg shadow-xl p-6 max-w-sm mx-4">
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">
+            Delete Application
+          </h3>
+
+          <p class="text-gray-600 mb-6">
+            Are you sure you want to delete this application?
+          </p>
+
+          <div class="flex gap-3 justify-end">
+            <button
+              id="deleteModalCancel"
+              type="button"
+              class="px-4 py-2 bg-gray-300 hover:bg-gray-400 text-gray-900 font-medium rounded transition-colors"
+            >
+              Cancel
+            </button>
+
+            <button
+              id="deleteModalConfirm"
+              type="button"
+              class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white font-medium rounded transition-colors"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLEAR ALL CONFIRMATION MODAL -->
+      <div
+        id="clearAllModal"
+        class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+      >
+        <div class="bg-white rounded-lg shadow-xl p-6 max-w-sm mx-4">
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">
+            Clear All Applications
+          </h3>
+
+          <p class="text-gray-600 mb-6">
+            Are you sure you want to clear all applications? This cannot be
+            undone.
+          </p>
+
+          <div class="flex gap-3 justify-end">
+            <button
+              id="clearAllModalCancel"
+              type="button"
+              class="px-4 py-2 bg-gray-300 hover:bg-gray-400 text-gray-900 font-medium rounded transition-colors"
+            >
+              Cancel
+            </button>
+
+            <button
+              id="clearAllModalConfirm"
+              type="button"
+              class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white font-medium rounded transition-colors"
+            >
+              Clear All
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESUME + SMART MATCHING SECTION -->
+    <section class="mt-8 px-5 pb-10">
+      <div class="mx-auto max-w-5xl">
+        <h1 class="font-manrope text-lg font-semibold text-[#102033]">
+          Let's see your resume!
+        </h1>
+
+        <!-- RESUME UPLOAD CARD -->
+        <div
+          class="mt-4 border-2 border-dashed border-gray-300 rounded-2xl p-6 bg-gray-50 hover:border-blue-500 transition-all duration-300"
+        >
+          <label
+            for="resumeUploadInput"
+            class="flex flex-col items-center justify-center cursor-pointer text-center"
+          >
+            <div
+              class="w-14 h-14 flex items-center justify-center rounded-full bg-blue-100 text-blue-600 mb-3"
+            >
+              Resume
+            </div>
+
+            <p class="text-sm font-medium text-gray-700">Upload your resume</p>
+
+            <p class="text-xs text-gray-500 mt-1">
+              TXT works now. PDF, DOC, and DOCX placeholders are ready for
+              later.
+            </p>
+
+            <input
+              id="resumeUploadInput"
+              type="file"
+              accept=".txt,.pdf,.doc,.docx"
+              class="hidden"
+            />
+          </label>
+        </div>
+
+        <div
+          id="resumePreviewText"
+          class="mt-4 whitespace-pre-wrap rounded-lg bg-white p-4 text-sm text-gray-700 shadow"
+        ></div>
+
+        <div
+          id="parsedSkillsList"
+          class="mt-3 rounded-lg bg-white p-4 text-sm font-medium text-blue-700 shadow"
+        ></div>
+
+        <!-- SMART MATCHING / HYBRID AI + ML SECTION -->
+        <div class="mt-6 rounded-2xl bg-white p-5 shadow-lg">
+          <div class="mb-4">
+            <h2 class="font-manrope text-lg font-bold text-[#102033]">
+              Smart Career Matching
+            </h2>
+
+            <p class="mt-1 text-sm text-gray-500">
+              Generate job matches once, then use local matching to score and
+              recommend roles.
+            </p>
+          </div>
+
+          <!-- JOB DESCRIPTION INPUT -->
+          <div class="mb-4">
+            <label
+              for="jobDescriptionInput"
+              class="mb-2 block font-manrope text-sm font-semibold text-gray-700"
+            >
+              Paste a job description
+            </label>
+
+            <textarea
+              id="jobDescriptionInput"
+              rows="6"
+              class="w-full rounded-xl border border-gray-300 bg-gray-50 px-4 py-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Paste the job description here..."
+            ></textarea>
+          </div>
+
+          <!-- RESUME TEXT INPUT -->
+          <div class="mb-4">
+            <label
+              for="resumeTextInput"
+              class="mb-2 block font-manrope text-sm font-semibold text-gray-700"
+            >
+              Resume text backup
+            </label>
+
+            <textarea
+              id="resumeTextInput"
+              rows="5"
+              class="w-full rounded-xl border border-gray-300 bg-gray-50 px-4 py-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Resume text will appear here after upload, or paste manually..."
+            ></textarea>
+          </div>
+
+          <!-- ACTION BUTTONS -->
+          <div class="flex flex-col gap-3 sm:flex-row">
+            <button
+              id="analyzeResumeBtn"
+              type="button"
+              class="rounded-xl bg-blue-500 px-5 py-3 font-manrope text-sm font-bold text-white transition hover:bg-blue-700"
+            >
+              Analyze Resume
+            </button>
+
+            <button
+              id="generateJobsBtn"
+              type="button"
+              class="rounded-xl bg-[#0051ff] px-5 py-3 font-manrope text-sm font-bold text-white transition hover:bg-blue-700"
+            >
+              Generate Job Matches
+            </button>
+
+            <button
+              id="regenerateJobsBtn"
+              type="button"
+              class="rounded-xl border border-blue-200 bg-white px-5 py-3 font-manrope text-sm font-bold text-blue-600 transition hover:bg-blue-50"
+            >
+              Regenerate
+            </button>
+          </div>
+
+          <!-- STATUS BOX -->
+          <div
+            id="resumeStatusBox"
+            class="mt-4 rounded-xl bg-blue-50 p-4 text-sm text-blue-700"
+          >
+            Upload your resume or paste resume text to begin.
+          </div>
+
+          <!-- GENERATED JOBS -->
+          <div class="mt-5">
+            <h3 class="mb-2 font-manrope text-base font-bold text-[#102033]">
+              Generated Job Matches
+            </h3>
+
+            <div id="jobSuggestionsBox" class="grid gap-3">
+              <!-- JS will render generated jobs here -->
+            </div>
+          </div>
+
+          <!-- LOCAL ML INSIGHTS -->
+          <div class="mt-5">
+            <h3 class="mb-2 font-manrope text-base font-bold text-[#102033]">
+              Local Match Insights
+            </h3>
+
+            <div id="mlInsightsBox" class="grid gap-3">
+              <!-- JS will render ML insights here -->
+            </div>
+          </div>
+
+          <!-- RESUME INSIGHTS -->
+          <div class="mt-5">
+            <h3 class="mb-2 font-manrope text-base font-bold text-[#102033]">
+              Resume Insights
+            </h3>
+
+            <div
+              id="aiResultBox"
+              class="rounded-xl bg-gray-50 p-4 text-sm text-gray-700"
+            >
+              Your resume insights will appear here.
+            </div>
+          </div>
+
+          <!-- ROLE SUGGESTIONS -->
+          <div class="mt-5">
+            <h3 class="mb-2 font-manrope text-base font-bold text-[#102033]">
+              Suggested Roles
+            </h3>
+
+            <div id="roleSuggestionsBox" class="grid gap-3">
+              <!-- JS will render role suggestions here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

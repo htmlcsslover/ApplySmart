@@ -1,0 +1,84 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Manrope:wght@200;300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link href="./style/main.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              "space-grotesk": ["Space Grotesk", "sans-serif"],
+              manrope: ["Manrope", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <script src="./config/yearlyTracker.js" defer></script>
+  </head>
+  <body>
+    <section>
+      <nav class="">
+        <div
+          class="py-4 px-5 flex items-center justify-between lg:px-40 lg:p-5"
+        >
+          <span
+            class="text-2xl font-extrabold font-manrope cursor-pointer lg:text-4xl"
+          >
+            <span class="text-[#fffcfc]">ApplySmart</span>
+          </span>
+        </div>
+      </nav>
+    </section>
+
+    <section id="hero-section" class="h-150 px-5 flex flex-col">
+      <div class="tracker-shell mt-10">
+        <div class="tracker-main">
+          <div class="tracker-header">
+            <h1 class="font-manrope font-bold" id="tracker-title"></h1>
+          </div>
+
+          <div class="yearly-tracker" id="yearly-tracker">
+            <div class="weekday-row" aria-hidden="true">
+              <span>Mon</span>
+              <span>Wed</span>
+              <span>Fri</span>
+            </div>
+            <div class="tracker-grid-scroll">
+              <div class="month-row" id="tracker-months"></div>
+              <div class="contribution-grid" id="tracker-grid"></div>
+            </div>
+            <div class="tracker-footer">
+              <a href="#" aria-label="Learn how contributions are counted">
+                Application heatmap by day
+              </a>
+              <div class="tracker-legend" aria-label="Contribution color legend">
+                <span>Less</span>
+                <span class="day-cell level-0"></span>
+                <span class="day-cell level-1"></span>
+                <span class="day-cell level-2"></span>
+                <span class="day-cell level-3"></span>
+                <span class="day-cell level-4"></span>
+                <span>More</span>
+              </div>
+            </div>
+            <div
+              class="year-pagination"
+              id="year-picker"
+              aria-label="Contribution years"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

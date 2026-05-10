@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: "Manrope", sans-serif;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-property:
+      background-color,
+      border-color,
+      color,
+      fill,
+      stroke,
+      box-shadow;
+    transition-duration: 200ms;
+    transition-timing-function: ease;
+  }
+
+  body {
+    min-width: 0;
+  }
+}
+
+.font-manrope {
+  font-family: "Manrope", sans-serif;
+}
+
+.font-space-grotesk,
+.font-space {
+  font-family: "Space Grotesk", sans-serif;
+}

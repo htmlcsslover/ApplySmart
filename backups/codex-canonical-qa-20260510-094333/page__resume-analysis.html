@@ -1,0 +1,295 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Manrope:wght@200;300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link href="../style/main.css" rel="stylesheet" />
+    <style type="text/tailwindcss">
+      @custom-variant dark (&:where(.dark, .dark *));
+    </style>
+    <script>
+      (() => {
+        const savedTheme = localStorage.getItem("APPLYSMART_THEME");
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (savedTheme === "dark" || (!savedTheme && prefersDark)) {
+          document.documentElement.classList.add("dark");
+        }
+      })();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <script src="../localStorage/trackerStorage.js" defer></script>
+    <script src="../localStorage/authStorage.js" defer></script>
+    <script src="../auth/dashboardAuth.js" defer></script>
+
+    <!-- pdf.js for browser-side PDF text extraction -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+
+    <script type="module">
+      import { initThemeToggle } from "../config/theme/themeToggle.js";
+      import { initResumeUpload } from "../config/resume/resumeUpload.js";
+      import { initLocalMlUi } from "../config/ml/mlUi.js";
+
+      document.addEventListener("DOMContentLoaded", () => {
+        initThemeToggle();
+        initResumeUpload();
+        initLocalMlUi();
+      });
+    </script>
+  </head>
+
+  <body class="m-0 min-h-screen overflow-x-hidden scroll-pt-24 bg-slate-50 text-slate-950 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100">
+    <header class="sticky top-0 z-50 shrink-0 border-b border-slate-200/80 bg-white/90 pb-1 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur-xl transition-colors duration-300 dark:border-slate-800 dark:bg-slate-950/90">
+      <nav class="mx-auto flex min-h-[3.25rem] min-w-0 max-w-7xl flex-col items-stretch gap-y-2 gap-x-3 px-4 py-2 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8" aria-label="Resume analysis navigation">
+        <a href="dashboard.html" class="min-w-0 max-w-full break-words font-manrope text-2xl font-extrabold leading-tight tracking-tight text-blue-600 transition hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 sm:max-w-[min(100%,22rem)] sm:text-3xl">
+          ApplySmart
+        </a>
+
+        <div class="flex min-w-0 flex-wrap items-center justify-end gap-2 sm:gap-3">
+          <a
+            href="dashboard.html"
+            class="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-blue-700 dark:hover:bg-slate-800"
+          >
+            ← Dashboard
+          </a>
+          <button
+            id="themeToggle"
+            type="button"
+            class="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-blue-700 dark:hover:bg-slate-800"
+            aria-label="Toggle dark mode"
+          >
+            <span id="themeToggleLabel">Dark</span>
+            <span aria-hidden="true">Mode</span>
+          </button>
+          <button
+            id="logout-button"
+            type="button"
+            class="min-h-11 rounded-full bg-blue-600 px-4 py-2 font-manrope text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-blue-500 dark:hover:bg-blue-400"
+          >
+            Log out
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="mx-auto w-full max-w-7xl scroll-mt-24 px-4 pb-8 pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pb-10 lg:pt-8">
+      <section aria-label="Resume analysis">
+
+        <!-- Page header -->
+        <div class="mb-6">
+          <p class="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400">Resume Analysis</p>
+          <h1 class="mt-1 font-space-grotesk text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-3xl">
+            Smart Career Matching
+          </h1>
+          <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            Upload your resume to get instant profile analysis, role suggestions, and career insights.
+          </p>
+        </div>
+
+        <!-- UPLOAD ZONE -->
+        <div
+          id="resumeDropZone"
+          class="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-6 text-center shadow-sm transition-all duration-200 hover:border-blue-400 hover:bg-blue-50/30 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-blue-500 dark:hover:bg-blue-950/10 sm:p-8"
+          role="region"
+          aria-label="Resume upload area. Click to browse or drag and drop a file."
+        >
+          <label
+            for="resumeUploadInput"
+            class="flex min-h-[11rem] w-full max-w-full cursor-pointer flex-col items-center justify-center gap-3 break-words"
+          >
+            <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-100 dark:bg-blue-950" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-blue-600 dark:text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+              </svg>
+            </div>
+            <div class="min-w-0 px-1">
+              <p class="text-sm font-bold text-slate-800 dark:text-slate-100">Click to upload or drag and drop</p>
+              <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">TXT and PDF supported · DOC/DOCX coming soon</p>
+            </div>
+            <input id="resumeUploadInput" type="file" accept=".txt,.pdf,.doc,.docx" class="sr-only" aria-label="Upload resume file" />
+          </label>
+        </div>
+
+        <p
+          id="resumeUploadStatus"
+          class="mt-3 hidden max-w-full break-words text-sm text-slate-600 dark:text-slate-400"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+        <!-- LOADING TEXT -->
+        <p
+          id="resumeAnalysisLoadingText"
+          class="hidden mt-3 animate-pulse text-sm text-blue-600 dark:text-blue-400"
+          role="status"
+          aria-live="polite"
+        >
+          Analyzing your resume… This may take a few seconds.
+        </p>
+
+        <!-- ── PROFILE ─────────────────────────────────────────────────── -->
+        <div id="profileSection" class="hidden mt-6 opacity-0 translate-y-2 transition-all duration-300 rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-3 dark:border-slate-800">
+            <h3 class="text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Profile</h3>
+            <button id="saveProfileBtn" type="button" class="hidden rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-blue-500 dark:hover:bg-blue-400">Save Profile</button>
+            <button id="registerResumeProfileBtn" type="button" class="hidden rounded-xl border border-blue-200 bg-white px-4 py-2 text-xs font-bold text-blue-700 shadow-sm transition hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-blue-900 dark:bg-slate-950 dark:text-blue-300 dark:hover:bg-blue-950/30">Register as Profile</button>
+          </div>
+          <div class="p-5"><div id="resumeProfileCard"></div></div>
+        </div>
+
+        <!-- ── RESUME HEALTH (NEW) ─────────────────────────────────────── -->
+        <div id="resumeHealthSection" class="hidden mt-4 opacity-0 translate-y-2 transition-all duration-300 rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div class="border-b border-slate-100 px-5 py-3 dark:border-slate-800">
+            <h3 class="text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Resume Health</h3>
+          </div>
+          <div class="p-5"><div id="resumeHealthBox"></div></div>
+        </div>
+
+        <!-- ── SKILLS ──────────────────────────────────────────────────── -->
+        <div id="skillsSection" class="hidden mt-4 opacity-0 translate-y-2 transition-all duration-300 rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div class="border-b border-slate-100 px-5 py-3 dark:border-slate-800">
+            <h3 class="text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Skills Detected</h3>
+          </div>
+          <div class="p-5"><div id="resumeSkillsPills"></div></div>
+        </div>
+
+        <!-- ── STRENGTHS (NEW) ─────────────────────────────────────────── -->
+        <div id="strengthsSection" class="hidden mt-4 opacity-0 translate-y-2 transition-all duration-300 rounded-2xl border border-emerald-200 bg-white shadow-sm dark:border-emerald-900 dark:bg-slate-900">
+          <div class="border-b border-emerald-100 px-5 py-3 dark:border-emerald-900">
+            <h3 class="text-sm font-bold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">Strengths</h3>
+          </div>
+          <div class="p-5"><div id="strengthsBox"></div></div>
+        </div>
+
+        <!-- ── GAPS (NEW) ──────────────────────────────────────────────── -->
+        <div id="gapsSection" class="hidden mt-4 opacity-0 translate-y-2 transition-all duration-300 rounded-2xl border border-amber-200 bg-white shadow-sm dark:border-amber-900 dark:bg-slate-900">
+          <div class="border-b border-amber-100 px-5 py-3 dark:border-amber-900">
+            <h3 class="text-sm font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">Gaps / Missing Signals</h3>
+          </div>
+          <div class="p-5"><div id="gapsBox"></div></div>
+        </div>
+
+        <!-- ── UPSKILL (NEW) ───────────────────────────────────────────── -->
+        <div id="upskillSection" class="hidden mt-4 opacity-0 translate-y-2 transition-all duration-300 rounded-2xl border border-violet-200 bg-white shadow-sm dark:border-violet-900 dark:bg-slate-900">
+          <div class="border-b border-violet-100 px-5 py-3 dark:border-violet-900">
+            <h3 class="text-sm font-bold uppercase tracking-wide text-violet-600 dark:text-violet-400">Skills to Upskill</h3>
+          </div>
+          <div class="p-5"><div id="upskillBox"></div></div>
+        </div>
+
+        <!-- ── SMART CAREER MATCHING ───────────────────────────────────── -->
+        <div id="smartCareerMatchingSection" class="hidden mt-6 opacity-0 translate-y-2 transition-all duration-300 rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div class="border-b border-slate-100 px-5 py-4 dark:border-slate-800">
+            <h3 class="font-manrope text-base font-bold text-slate-900 dark:text-white">Career Matching</h3>
+            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Enter a target role to analyse your fit. Suggested roles and jobs appear below.</p>
+          </div>
+          <div class="space-y-6 p-5">
+            <!-- Target role fit -->
+            <div>
+              <label for="targetRoleInput" class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">Analyse Fit for a Target Role</label>
+              <div class="flex flex-col gap-2 sm:flex-row sm:items-start">
+                <input id="targetRoleInput" type="text" class="min-h-11 flex-1 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-800 transition focus:border-blue-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-900" placeholder="e.g. Frontend Developer, Project Manager, Data Scientist" />
+                <button id="analyzeFitBtn" type="button" class="min-h-11 shrink-0 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-blue-500 dark:hover:bg-blue-400">Analyze Fit</button>
+              </div>
+              <div id="targetRoleFitBox" class="hidden mt-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400"></div>
+            </div>
+            <!-- Suggested Roles -->
+            <div id="suggestedRolesSection" class="hidden opacity-0 translate-y-2 transition-all duration-300">
+              <h4 class="mb-3 text-sm font-bold text-slate-900 dark:text-white">Suggested Roles Based on Resume</h4>
+              <div id="suggestedRolesBox"></div>
+            </div>
+            <!-- Suggested Jobs -->
+            <div id="suggestedJobsSection" class="hidden opacity-0 translate-y-2 transition-all duration-300">
+              <h4 class="mb-3 text-sm font-bold text-slate-900 dark:text-white">Suggested Jobs Based on Skills</h4>
+              <div id="suggestedJobsBox" class="max-h-[420px] overflow-y-auto space-y-3 pr-0.5"></div>
+              <button id="toggleSuggestedJobsBtn" type="button" class="hidden mt-3 text-xs font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 focus:outline-none">Show More Jobs</button>
+              <div id="selectedJobFitBox" class="hidden mt-4 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"></div>
+            </div>
+            <!-- Resume Improvements -->
+            <div id="resumeImprovementsSection" class="hidden opacity-0 translate-y-2 transition-all duration-300">
+              <h4 class="mb-3 text-sm font-bold text-slate-900 dark:text-white">Resume Improvement Insights</h4>
+              <div id="resumeImprovementBox"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── RESUME FEEDBACK (NEW) ───────────────────────────────────── -->
+        <div id="resumeFeedbackSection" class="hidden mt-4 opacity-0 translate-y-2 transition-all duration-300 rounded-2xl border border-orange-200 bg-white shadow-sm dark:border-orange-900 dark:bg-slate-900">
+          <div class="border-b border-orange-100 px-5 py-3 dark:border-orange-900">
+            <h3 class="text-sm font-bold uppercase tracking-wide text-orange-600 dark:text-orange-400">Resume Feedback</h3>
+          </div>
+          <div class="p-5"><div id="resumeFeedbackBox"></div></div>
+        </div>
+
+        <!-- ── CAREER ROADMAP (NEW) ────────────────────────────────────── -->
+        <div id="careerRoadmapSection" class="hidden mt-4 opacity-0 translate-y-2 transition-all duration-300 rounded-2xl border border-blue-200 bg-white shadow-sm dark:border-blue-900 dark:bg-slate-900">
+          <div class="border-b border-blue-100 px-5 py-3 dark:border-blue-900">
+            <h3 class="text-sm font-bold uppercase tracking-wide text-blue-600 dark:text-blue-400">Career Roadmap</h3>
+          </div>
+          <div class="p-5"><div id="careerRoadmapBox"></div></div>
+        </div>
+
+        <!-- ── EXPERIENCE ──────────────────────────────────────────────── -->
+        <div id="experienceSection" class="hidden mt-4 opacity-0 translate-y-2 transition-all duration-300 rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div class="border-b border-slate-100 px-5 py-3 dark:border-slate-800">
+            <h3 class="text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Experience</h3>
+          </div>
+          <div class="p-5">
+            <div id="resumeExperienceList"></div>
+            <div id="experiencePaginationContainer" class="mt-4 hidden flex items-center justify-between gap-3">
+              <button id="experiencePrevBtn" type="button" class="min-h-9 rounded-xl border border-slate-200 bg-white px-4 py-1.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800">← Previous</button>
+              <p id="experiencePaginationText" class="text-xs font-medium text-slate-500 dark:text-slate-400"></p>
+              <button id="experienceNextBtn" type="button" class="min-h-9 rounded-xl border border-slate-200 bg-white px-4 py-1.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800">Next →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── EDUCATION ───────────────────────────────────────────────── -->
+        <div id="educationSection" class="hidden mt-4 opacity-0 translate-y-2 transition-all duration-300 rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div class="border-b border-slate-100 px-5 py-3 dark:border-slate-800">
+            <h3 class="text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Education</h3>
+          </div>
+          <div class="p-5"><div id="resumeEducationList"></div></div>
+        </div>
+
+        <!-- ── CERTIFICATIONS ──────────────────────────────────────────── -->
+        <div id="certificationsSection" class="hidden mt-4 opacity-0 translate-y-2 transition-all duration-300 rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div class="border-b border-slate-100 px-5 py-3 dark:border-slate-800">
+            <h3 class="text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Certifications</h3>
+          </div>
+          <div class="p-5"><div id="resumeCertificationsList"></div></div>
+        </div>
+
+        <!-- ── PROJECTS ────────────────────────────────────────────────── -->
+        <div id="projectsSection" class="hidden mt-4 opacity-0 translate-y-2 transition-all duration-300 rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div class="border-b border-slate-100 px-5 py-3 dark:border-slate-800">
+            <h3 class="text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Projects</h3>
+          </div>
+          <div class="p-5"><div id="resumeProjectsList"></div></div>
+        </div>
+
+        <!-- ── CAREER HIGHLIGHTS ───────────────────────────────────────── -->
+        <div id="careerHighlightsSection" class="hidden mt-4 opacity-0 translate-y-2 transition-all duration-300 rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div class="border-b border-slate-100 px-5 py-3 dark:border-slate-800">
+            <h3 class="text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Career highlights</h3>
+          </div>
+          <div class="p-5"><div id="resumeCareerHighlightsList"></div></div>
+        </div>
+
+        <!-- DELETE RESUME BUTTON -->
+        <div id="deleteResumeBtnWrapper" class="hidden mt-5 opacity-0 translate-y-2 transition-all duration-300 flex justify-start">
+          <button id="deleteResumeBtn" type="button" class="min-h-10 rounded-xl border border-red-200 bg-white px-4 py-2 text-sm font-bold text-red-600 transition hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-400 dark:border-red-900 dark:bg-slate-950 dark:text-red-400 dark:hover:bg-red-950/30">Delete Uploaded Resume</button>
+        </div>
+
+      </section>
+    </main>
+  </body>
+</html>

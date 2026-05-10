@@ -1,0 +1,43 @@
+window.trackerStorage = (() => {
+  const storageKey = "applySmart.trackerView";
+
+  function canUseLocalStorage() {
+    try {
+      const testKey = `${storageKey}.test`;
+      window.localStorage.setItem(testKey, "1");
+      window.localStorage.removeItem(testKey);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function load() {
+    if (!canUseLocalStorage()) return null;
+
+    try {
+      const savedValue = window.localStorage.getItem(storageKey);
+      return savedValue ? JSON.parse(savedValue) : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function save(state) {
+    if (!canUseLocalStorage()) return;
+
+    window.localStorage.setItem(
+      storageKey,
+      JSON.stringify({
+        viewMode: state.viewMode,
+        selectedMonth: state.selectedMonth,
+        selectedYear: state.selectedYear,
+      }),
+    );
+  }
+
+  return {
+    load,
+    save,
+  };
+})();

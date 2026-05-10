@@ -1,0 +1,159 @@
+const trackerConfig = {
+  selectedYear: 2026,
+  years: [2026, 2025, 2024, 2023],
+  monthLabels: [
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+  ],
+  contributions: {
+    "2025-11-06": 2,
+    "2025-11-28": 4,
+    "2025-12-12": 1,
+    "2025-12-18": 3,
+    "2026-03-04": 5,
+    "2026-03-05": 4,
+    "2026-03-12": 3,
+    "2026-04-24": 5,
+    "2025-05-14": 1,
+    "2025-06-09": 2,
+    "2025-07-21": 1,
+    "2025-08-18": 3,
+    "2025-09-11": 2,
+    "2025-10-23": 2,
+    "2026-01-16": 1,
+    "2026-02-20": 3,
+  },
+};
+
+function getContributionLevel(count) {
+  if (count >= 5) return 4;
+  if (count >= 3) return 3;
+  if (count >= 2) return 2;
+  if (count >= 1) return 1;
+  return 0;
+}
+
+function formatDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function addDays(date, days) {
+  const nextDate = new Date(date);
+  nextDate.setDate(nextDate.getDate() + days);
+
+  return nextDate;
+}
+
+function getTrackerDates(year) {
+  const startDate = new Date(year - 1, 4, 1);
+  const endDate = new Date(year, 3, 30);
+  const firstSunday = addDays(startDate, -startDate.getDay());
+  const dates = [];
+
+  for (let date = firstSunday; date <= endDate; date = addDays(date, 1)) {
+    dates.push(new Date(date));
+  }
+
+  while (dates.length % 7 !== 0) {
+    dates.push(addDays(dates[dates.length - 1], 1));
+  }
+
+  return dates;
+}
+
+function getMonthColumnPositions(dates, year) {
+  return trackerConfig.monthLabels.map((label, index) => {
+    const monthIndex = (index + 4) % 12;
+    const labelYear = monthIndex >= 4 ? year - 1 : year;
+    const monthStart = new Date(labelYear, monthIndex, 1);
+    const column = Math.floor(
+      (monthStart - dates[0]) / (1000 * 60 * 60 * 24 * 7),
+    );
+
+    return { label, column };
+  });
+}
+
+function getContributionTotal(dates, contributions) {
+  return dates.reduce((total, date) => {
+    return total + (contributions[formatDateKey(date)] || 0);
+  }, 0);
+}
+
+function renderTracker() {
+  const title = document.getElementById("tracker-title");
+  const monthRow = document.getElementById("tracker-months");
+  const grid = document.getElementById("tracker-grid");
+  const yearPicker = document.getElementById("year-picker");
+
+  if (!title || !monthRow || !grid || !yearPicker) return;
+
+  const { selectedYear, contributions } = trackerConfig;
+  const dates = getTrackerDates(selectedYear);
+  const total = getContributionTotal(dates, contributions);
+
+  title.textContent = `${total} ${total === 1 ? "application" : "applications"} in the last year`;
+  grid.style.gridTemplateColumns = `repeat(${dates.length / 7}, 10px)`;
+
+  monthRow.innerHTML = getMonthColumnPositions(dates, selectedYear)
+    .map(({ label, column }) => {
+      return `<span style="grid-column-start: ${column + 1}">${label}</span>`;
+    })
+    .join("");
+
+  grid.innerHTML = dates
+    .map((date) => {
+      const dateKey = formatDateKey(date);
+      const count = contributions[dateKey] || 0;
+      const level = getContributionLevel(count);
+      const isOutsideRange =
+        date < new Date(selectedYear - 1, 4, 1) || date > new Date(selectedYear, 3, 30);
+
+      return `
+        <span
+          class="day-cell level-${level}${isOutsideRange ? " is-outside-range" : ""}"
+          title="${dateKey}: ${count} applications"
+        ></span>
+      `;
+    })
+    .join("");
+
+  yearPicker.innerHTML = trackerConfig.years
+    .map((year) => {
+      const isActive = year === selectedYear;
+      return `
+        <button
+          class="year-button${isActive ? " is-active" : ""}"
+          type="button"
+          data-year="${year}"
+          ${isActive ? 'aria-current="true"' : ""}
+        >
+          ${year}
+        </button>
+      `;
+    })
+    .join("");
+
+  yearPicker.querySelectorAll("[data-year]").forEach((button) => {
+    button.addEventListener("click", () => {
+      trackerConfig.selectedYear = Number(button.dataset.year);
+      renderTracker();
+    });
+  });
+}
+
+renderTracker();

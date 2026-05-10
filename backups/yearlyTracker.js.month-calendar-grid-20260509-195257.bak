@@ -1,0 +1,389 @@
+// Tracker state and sample application counts.
+// Tweak selectedMonth/selectedYear for the default view, years for dropdown options,
+// and contributions for the date-based heatmap intensity.
+const trackerConfig = {
+  viewMode: "year",
+  selectedMonth: 4,
+  selectedYear: 2026,
+  years: [2026, 2025, 2024, 2023],
+  monthLabels: [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ],
+  contributions: {
+    "2025-11-06": 2,
+    "2025-11-28": 4,
+    "2025-12-12": 1,
+    "2025-12-18": 3,
+    "2026-03-04": 5,
+    "2026-03-05": 4,
+    "2026-03-12": 3,
+    "2026-04-24": 5,
+    "2025-05-14": 1,
+    "2025-06-09": 2,
+    "2025-07-21": 1,
+    "2025-08-18": 3,
+    "2025-09-11": 2,
+    "2025-10-23": 2,
+    "2026-01-16": 1,
+    "2026-02-20": 3,
+  },
+};
+
+function isValidSavedTrackerState(savedState) {
+  return (
+    savedState &&
+    ["year", "month"].includes(savedState.viewMode) &&
+    Number.isInteger(savedState.selectedMonth) &&
+    savedState.selectedMonth >= 0 &&
+    savedState.selectedMonth <= 11 &&
+    Number.isInteger(savedState.selectedYear) &&
+    trackerConfig.years.includes(savedState.selectedYear)
+  );
+}
+
+function loadSavedTrackerState() {
+  if (!window.trackerStorage) return;
+
+  const savedState = window.trackerStorage.load();
+  if (!isValidSavedTrackerState(savedState)) return;
+
+  trackerConfig.viewMode = savedState.viewMode;
+  trackerConfig.selectedMonth = savedState.selectedMonth;
+  trackerConfig.selectedYear = savedState.selectedYear;
+}
+
+function saveTrackerState() {
+  if (!window.trackerStorage) return;
+
+  window.trackerStorage.save(trackerConfig);
+}
+
+// Converts a daily application count into the CSS intensity class suffix.
+function getContributionLevel(count) {
+  if (count >= 5) return 4;
+  if (count >= 3) return 3;
+  if (count >= 2) return 2;
+  if (count >= 1) return 1;
+  return 0;
+}
+
+// Date keys must match the contribution object format: YYYY-MM-DD.
+function formatDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+// Small date helper used to walk the tracker range day by day.
+function addDays(date, days) {
+  const nextDate = new Date(date);
+  nextDate.setDate(nextDate.getDate() + days);
+
+  return nextDate;
+}
+
+// Builds the default yearly range: May of the previous year through April.
+function getYearlyTrackerDates(year) {
+  const startDate = new Date(year - 1, 4, 1);
+  const endDate = new Date(year, 3, 30);
+  const firstSunday = addDays(startDate, -startDate.getDay());
+  const dates = [];
+
+  for (let date = firstSunday; date <= endDate; date = addDays(date, 1)) {
+    dates.push(new Date(date));
+  }
+
+  while (dates.length % 7 !== 0) {
+    dates.push(addDays(dates[dates.length - 1], 1));
+  }
+
+  return dates;
+}
+
+// Builds one selected month plus padding days so the grid aligns Sunday-Saturday.
+function getMonthlyTrackerDates(year, month) {
+  const startDate = new Date(year, month, 1);
+  const endDate = new Date(year, month + 1, 0);
+  const firstSunday = addDays(startDate, -startDate.getDay());
+  const dates = [];
+
+  for (let date = firstSunday; date <= endDate; date = addDays(date, 1)) {
+    dates.push(new Date(date));
+  }
+
+  while (dates.length % 7 !== 0) {
+    dates.push(addDays(dates[dates.length - 1], 1));
+  }
+
+  return dates;
+}
+
+// Creates the visible month labels starting from the selected month.
+function getVisibleMonthLabels(startMonth) {
+  return Array.from({ length: 12 }, (_, index) => {
+    const monthIndex = (startMonth + index) % 12;
+
+    return {
+      label: trackerConfig.monthLabels[monthIndex],
+      monthIndex,
+      yearOffset: startMonth + index >= 12 ? 1 : 0,
+    };
+  });
+}
+
+// Places each month label above the correct week column.
+function getMonthColumnPositions(dates, year, month) {
+  return getVisibleMonthLabels(month).map(({ label, monthIndex, yearOffset }) => {
+    const labelYear = year + yearOffset;
+    const monthStart = new Date(labelYear, monthIndex, 1);
+    const column = Math.floor(
+      (monthStart - dates[0]) / (1000 * 60 * 60 * 24 * 7),
+    );
+
+    return { label, column };
+  });
+}
+
+// Counts applications across the currently visible date range.
+function getContributionTotal(dates, contributions) {
+  return dates.reduce((total, date) => {
+    return total + (contributions[formatDateKey(date)] || 0);
+  }, 0);
+}
+
+// Counts only the true selected range, not the padded alignment cells.
+function getContributionTotalInRange(startDate, endDate, contributions) {
+  let total = 0;
+
+  for (let date = startDate; date <= endDate; date = addDays(date, 1)) {
+    total += contributions[formatDateKey(date)] || 0;
+  }
+
+  return total;
+}
+
+// Centralized DOM references. These elements are defined in index.html.
+function getTrackerElements() {
+  return {
+    tracker: document.getElementById("yearly-tracker"),
+    title: document.getElementById("tracker-title"),
+    monthRow: document.getElementById("tracker-months"),
+    grid: document.getElementById("tracker-grid"),
+    prevButton: document.getElementById("tracker-prev-month"),
+    nextButton: document.getElementById("tracker-next-month"),
+    monthSelect: document.getElementById("tracker-month-select"),
+    yearSelect: document.getElementById("tracker-year-select"),
+    yearViewButton: document.getElementById("tracker-year-view"),
+  };
+}
+
+// Keeps the inline month dropdown in sync with trackerConfig.selectedMonth.
+function renderMonthOptions(monthSelect) {
+  const noneSelected = trackerConfig.viewMode === "year";
+
+  monthSelect.innerHTML = `
+    <option value="" ${noneSelected ? "selected" : ""}>None</option>
+    ${trackerConfig.monthLabels
+      .map((month, monthIndex) => {
+        return `<option value="${monthIndex}" ${
+          !noneSelected && monthIndex === trackerConfig.selectedMonth ? "selected" : ""
+        }>${month}</option>`;
+      })
+      .join("")}
+  `;
+}
+
+// Keeps the inline year dropdown in sync with trackerConfig.selectedYear.
+function renderYearOptions(yearSelect, orderedYears) {
+  yearSelect.innerHTML = orderedYears
+    .map((year) => {
+      return `<option value="${year}" ${year === trackerConfig.selectedYear ? "selected" : ""}>${year}</option>`;
+    })
+    .join("");
+}
+
+// Main render function: updates title, month labels, heatmap cells, and inline controls.
+function renderTracker() {
+  const elements = getTrackerElements();
+
+  if (
+    !elements.tracker ||
+    !elements.title ||
+    !elements.monthRow ||
+    !elements.grid ||
+    !elements.prevButton ||
+    !elements.nextButton ||
+    !elements.monthSelect ||
+    !elements.yearSelect ||
+    !elements.yearViewButton
+  ) {
+    return;
+  }
+
+  const { viewMode, selectedMonth, selectedYear, contributions, years } = trackerConfig;
+  const orderedYears = [...years].sort((a, b) => a - b);
+  const minYear = orderedYears[0];
+  const maxYear = orderedYears[orderedYears.length - 1];
+  const isFirstMonth = selectedYear === minYear && selectedMonth === 0;
+  const isLastMonth = selectedYear === maxYear && selectedMonth === 11;
+  const isYearMode = viewMode === "year";
+  const isMonthlyView = viewMode === "month";
+  const cellSize = isMonthlyView ? 20 : 10;
+  const cellGap = isMonthlyView ? 7 : 3;
+  const visibleStart = isYearMode
+    ? new Date(selectedYear - 1, 4, 1)
+    : new Date(selectedYear, selectedMonth, 1);
+  const visibleEnd = isYearMode
+    ? new Date(selectedYear, 3, 30)
+    : new Date(selectedYear, selectedMonth + 1, 0);
+  const dates = isYearMode
+    ? getYearlyTrackerDates(selectedYear)
+    : getMonthlyTrackerDates(selectedYear, selectedMonth);
+  const total = getContributionTotalInRange(visibleStart, visibleEnd, contributions);
+
+  elements.tracker.classList.toggle("is-month-view", isMonthlyView);
+  elements.tracker.classList.toggle("is-year-view", isYearMode);
+
+  // Header text above the tracker card.
+  elements.title.textContent = isYearMode
+    ? `${total} ${total === 1 ? "application" : "applications"} in the last year`
+    : `${total} ${total === 1 ? "application" : "applications"} from ${trackerConfig.monthLabels[selectedMonth]} ${selectedYear}`;
+  const totalWeeks = dates.length / 7;
+
+  elements.grid.style.gridTemplateColumns = `repeat(${totalWeeks}, ${cellSize}px)`;
+  elements.grid.style.gridTemplateRows = `repeat(7, ${cellSize}px)`;
+  elements.grid.style.gap = `${cellGap}px`;
+  elements.grid.style.width = "max-content";
+  elements.monthRow.style.gridTemplateColumns = `repeat(${totalWeeks}, ${cellSize}px)`;
+  elements.monthRow.style.gap = `${cellGap}px`;
+  elements.monthRow.style.width = "max-content";
+
+  // Month labels shown above the scrollable heatmap grid.
+  elements.monthRow.innerHTML = isYearMode
+    ? getMonthColumnPositions(dates, selectedYear - 1, 4)
+        .map(({ label, column }) => {
+          return `<span style="grid-column-start: ${column + 1}">${label}</span>`;
+        })
+        .join("")
+    : `<span style="grid-column-start: 1">${trackerConfig.monthLabels[selectedMonth]}</span>`;
+
+  // Individual day cells. The level-* class controls the color in style/main.css.
+  elements.grid.innerHTML = dates
+    .map((date) => {
+      const dateKey = formatDateKey(date);
+      const count = contributions[dateKey] || 0;
+      const level = getContributionLevel(count);
+      const isOutsideRange = date < visibleStart || date > visibleEnd;
+
+      return `
+        <span
+          class="day-cell level-${level}${isOutsideRange ? " is-outside-range" : ""}"
+          title="${dateKey}: ${count} applications"
+        ></span>
+      `;
+    })
+    .join("");
+
+  // Inline bottom controls: [<] [Month dropdown] [Year dropdown] [>].
+  renderMonthOptions(elements.monthSelect);
+  renderYearOptions(elements.yearSelect, orderedYears);
+  elements.prevButton.disabled = isFirstMonth;
+  elements.nextButton.disabled = isLastMonth;
+  elements.nextButton.hidden = isYearMode;
+  elements.prevButton.hidden = isYearMode;
+  elements.monthSelect.hidden = false;
+  elements.yearViewButton.hidden = !isMonthlyView;
+}
+
+// Month dropdown handler.
+function setSelectedMonth(month) {
+  trackerConfig.selectedMonth = month;
+  trackerConfig.viewMode = "month";
+  saveTrackerState();
+  renderTracker();
+}
+
+// Year dropdown handler.
+function setSelectedYear(year) {
+  if (!trackerConfig.years.includes(year)) return;
+
+  trackerConfig.selectedYear = year;
+  saveTrackerState();
+  renderTracker();
+}
+
+// Arrow button handler. Moves the tracker range one month backward/forward.
+function changeSelectedMonth(direction) {
+  const nextDate = new Date(
+    trackerConfig.selectedYear,
+    trackerConfig.selectedMonth + direction,
+    1,
+  );
+  const nextYear = nextDate.getFullYear();
+
+  if (!trackerConfig.years.includes(nextYear)) return;
+
+  trackerConfig.selectedMonth = nextDate.getMonth();
+  trackerConfig.selectedYear = nextYear;
+  trackerConfig.viewMode = "month";
+  saveTrackerState();
+  renderTracker();
+}
+
+// Reset button handler. Returns to the default full-year overview.
+function showYearlyView() {
+  trackerConfig.viewMode = "year";
+  saveTrackerState();
+  renderTracker();
+}
+
+// Wires events to the inline controls from index.html, then renders the tracker.
+function initYearlyTracker() {
+  const elements = getTrackerElements();
+
+  if (
+    !elements.prevButton ||
+    !elements.nextButton ||
+    !elements.monthSelect ||
+    !elements.yearSelect ||
+    !elements.yearViewButton
+  ) {
+    return;
+  }
+
+  elements.prevButton.addEventListener("click", () => changeSelectedMonth(-1));
+  elements.nextButton.addEventListener("click", () => changeSelectedMonth(1));
+  elements.monthSelect.addEventListener("change", (event) => {
+    if (event.target.value === "") {
+      trackerConfig.viewMode = "year";
+      saveTrackerState();
+      renderTracker();
+      return;
+    }
+
+    setSelectedMonth(Number(event.target.value));
+  });
+  elements.yearSelect.addEventListener("change", (event) => {
+    setSelectedYear(Number(event.target.value));
+  });
+  elements.yearViewButton.addEventListener("click", showYearlyView);
+
+  renderTracker();
+}
+
+// Initial page render.
+loadSavedTrackerState();
+initYearlyTracker();

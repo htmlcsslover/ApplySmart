@@ -1,0 +1,45 @@
+Jane Smith
+Senior Software Engineer
+jane.smith@email.com | (555) 123-4567 | San Francisco, CA
+linkedin.com/in/janesmith | github.com/janesmith
+
+PROFESSIONAL SUMMARY
+Senior Software Engineer with 8+ years of experience building scalable web applications and distributed systems. Expertise in JavaScript, TypeScript, React, Node.js, and cloud infrastructure. Led teams of 5-10 engineers. Passionate about clean architecture and mentoring junior developers.
+
+EXPERIENCE
+
+Senior Software Engineer | Google | Mountain View, CA | Jan 2021 - Present
+- Led development of a real-time analytics dashboard serving 2M+ daily active users
+- Reduced page load time by 40% through code splitting and lazy loading optimizations
+- Mentored 5 junior engineers through structured onboarding program
+- Architected microservices migration reducing deployment time from 2 hours to 15 minutes
+- Technologies: React, TypeScript, Go, Kubernetes, BigQuery, Terraform
+
+Software Engineer | Stripe | San Francisco, CA | Mar 2018 - Dec 2020
+- Built payment processing APIs handling $50M+ daily transaction volume
+- Implemented fraud detection system reducing chargebacks by 25%
+- Designed and shipped merchant dashboard used by 10,000+ businesses
+- Technologies: Ruby, Python, PostgreSQL, Redis, AWS
+
+Junior Developer | Startup Inc | Austin, TX | Jun 2016 - Feb 2018
+- Developed customer-facing web application from scratch using React and Node.js
+- Implemented CI/CD pipeline reducing release cycle from 2 weeks to 2 days
+- Technologies: JavaScript, React, Express, MongoDB
+
+EDUCATION
+Master of Science in Computer Science | Stanford University | 2016
+Bachelor of Science in Computer Science | UC Berkeley | 2014
+
+CERTIFICATIONS
+AWS Solutions Architect Professional | Amazon Web Services | 2022
+Google Cloud Professional Cloud Architect | Google Cloud | 2021
+Certified Kubernetes Administrator (CKA) | CNCF | 2020
+
+PROJECTS
+Open Source CLI Tool - Built a command-line tool for automated code review with 2,000+ GitHub stars. Technologies: Go, GitHub API
+Real-time Chat System - Architected a WebSocket-based chat system supporting 100K concurrent connections. Technologies: Node.js, Redis, Socket.io
+
+SKILLS
+Technical: JavaScript, TypeScript, React, Node.js, Go, Python, Ruby, SQL, GraphQL, REST APIs
+Cloud: AWS, Google Cloud Platform, Kubernetes, Docker, Terraform, CI/CD
+Soft Skills: Team Leadership, Mentoring, Agile/Scrum, Technical Writing, Code Review
